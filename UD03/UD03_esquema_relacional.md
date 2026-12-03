@@ -59,3 +59,4 @@ FALTA(id_falta, id_matricula, fecha, horas, justificada)
   NN: id_matricula, fecha, horas, justificada
   FK: id_matricula -> MATRICULA(id_matricula)
 ```
+

@@ -69,3 +69,4 @@ Las faltas justificadas hay que tratarlas con cuidado, porque pueden dar pistas 
 ## 6. Conclusión
 
 Las hojas de cálculo se quedan cortas para un instituto: hay datos repetidos, errores y poca seguridad. Una base de datos relacional resuelve esos problemas y además ayuda a cumplir el RGPD. El siguiente paso será hacer el diagrama E/R (UD02) y pasarlo a tablas (UD03).
+
