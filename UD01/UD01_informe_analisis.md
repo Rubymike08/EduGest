@@ -1,82 +1,71 @@
 # EduGest - UD01: Informe de análisis
 
-Proyecto: base de datos de gestión académica del IES Serra Gelada
+**Proyecto:** base de datos de gestión académica del IES Serra Gelada
 
 ## 1. Introducción
 
-El IES Serra Gelada imparte ciclos formativos de Formación Profesional (DAM, DAW, ASIR y, el próximo curso, SMR). La jefatura de estudios necesita gestionar ciclos, módulos, grupos, alumnado, profesorado, matrículas, docencia y faltas de asistencia. Este informe analiza la situación actual, justifica el uso de un sistema gestor de bases de datos (SGBD) y estudia las implicaciones de proteger datos personales según el RGPD.
+En este informe voy a analizar cómo gestiona el instituto sus datos ahora (con hojas de cálculo), por qué creo que es mejor usar una base de datos con un SGBD, y qué hay que tener en cuenta con los datos personales según el RGPD.
 
-## 2. Análisis del sistema actual (hojas de cálculo)
+El instituto da varios ciclos (DAM, DAW, ASIR y SMR el año que viene) y tiene que guardar información de ciclos, módulos, grupos, alumnos, profesores, matrículas y faltas de asistencia.
 
-Actualmente la información se gestiona en hojas de cálculo. Esto genera los siguientes problemas:
+## 2. Cómo se trabaja ahora: hojas de cálculo
 
-| Problema | Ejemplo en el instituto |
-|---|---|
-| Redundancia de datos | Los datos de un alumno se repiten en la hoja de matrículas y en la de faltas. |
-| Inconsistencia | Se corrige el correo de un alumno en una hoja y queda el antiguo en otra. |
-| Falta de integridad | Nada impide matricular dos veces al alumno en el mismo módulo y curso, ni poner una convocatoria 7 o una nota 15. |
-| Sin relaciones reales | Hay que buscar a mano a qué ciclo pertenece cada módulo o quién tutoriza cada grupo. |
-| Consultas difíciles | Saber las faltas injustificadas de un grupo exige filtros y fórmulas manuales. |
-| Acceso concurrente problemático | Dos profesores editando el mismo archivo pueden pisarse los cambios. |
-| Seguridad insuficiente | Cualquiera con el archivo ve todos los datos, incluidos los personales. |
-| Poca escalabilidad | Con la llegada de SMR y más cursos, los archivos crecen y se vuelven inmanejables. |
-| Copias de seguridad | Dependen de que alguien copie los archivos a mano. |
+Ahora mismo todo está en hojas de cálculo (tipo Excel). Al principio es cómodo porque todo el mundo sabe usarlas, pero para tanta información da muchos problemas:
 
-## 3. Justificación de un SGBD
+- **Datos repetidos:** los datos de un alumno (nombre, correo...) se tienen que escribir en varias hojas, por ejemplo en la de matrículas y en la de faltas.
+- **Datos que no coinciden:** si cambia el correo de un alumno y solo se corrige en una hoja, en las demás queda el antiguo.
+- **Errores sin control:** nada impide poner una convocatoria 7, una nota de 15 o matricular a un alumno dos veces del mismo módulo en el mismo curso.
+- **Difícil buscar cosas:** para saber, por ejemplo, las faltas sin justificar de un grupo hay que filtrar a mano y mezclar varias hojas.
+- **Varias personas a la vez:** si dos profesores abren el mismo archivo, uno puede pisar los cambios del otro.
+- **Poca seguridad:** quien tenga el archivo ve todos los datos, incluidos los personales, y no se puede dar permisos distintos a cada persona.
+- **Se queda pequeño:** con SMR y más cursos, los archivos serán cada vez más grandes y desordenados.
+- **Copias de seguridad:** dependen de que alguien se acuerde de copiar los archivos.
 
-Un SGBD resuelve los problemas anteriores:
+## 3. Por qué usar un SGBD
 
-- **Control de redundancia:** cada dato se guarda una vez y se referencia desde donde haga falta.
-- **Integridad:** claves primarias, claves foráneas y restricciones (NOT NULL, UNIQUE, CHECK) impiden datos erróneos.
-- **Consultas potentes:** el lenguaje SQL permite obtener cualquier listado o estadística.
-- **Concurrencia y transacciones:** varios usuarios trabajan a la vez sin corromper los datos.
-- **Seguridad:** usuarios, roles y permisos por tabla o columna.
-- **Copias de seguridad y recuperación:** herramientas integradas.
-- **Independencia de los datos:** los programas no dependen de cómo se almacenan los datos.
+Un SGBD (sistema gestor de bases de datos) soluciona casi todos esos problemas:
 
-## 4. Elección del tipo de SGBD
+- Cada dato se guarda **una sola vez** y las demás tablas lo enlazan, así no hay repetidos.
+- Se pueden poner **restricciones** (claves primarias, claves foráneas, valores obligatorios, únicos...) para que no entren datos incorrectos.
+- Con **SQL** se pueden hacer consultas de lo que haga falta de forma rápida.
+- Permite que **varios usuarios** trabajen a la vez sin estropear los datos.
+- Se pueden crear **usuarios y permisos**: por ejemplo, un profesor solo ve sus grupos.
+- Tiene herramientas de **copias de seguridad** y recuperación.
 
-Los datos de EduGest están muy estructurados y relacionados entre sí (alumno - matrícula - módulo - ciclo), y exigen mucha integridad. Por eso la opción principal es un **SGBD relacional** (por ejemplo MySQL/MariaDB o PostgreSQL), que además es software libre y muy documentado.
+## 4. Qué tipo de base de datos elegir
 
-Como se indica en el enunciado del curso, también se realizará una **versión documental en MongoDB**, útil para comparar ambos enfoques (por ejemplo, guardar un alumno con sus matrículas anidadas en un solo documento).
+Los datos de EduGest están muy relacionados entre sí (un alumno se matricula en módulos, los módulos son de un ciclo, etc.) y necesitan que los datos sean correctos. Por eso creo que lo mejor es una **base de datos relacional**, por ejemplo MySQL/MariaDB o PostgreSQL, que además son gratuitos.
+
+Más adelante en el curso también haremos una versión **documental en MongoDB**, para comparar las dos formas de guardar los datos.
 
 ## 5. Datos personales y RGPD
 
-### 5.1 Datos personales que trata EduGest
+### Qué datos personales hay
 
-| Colectivo | Datos personales | Sensibilidad |
-|---|---|---|
-| Alumnado | NIA, DNI/NIE, nombre, apellidos, fecha de nacimiento, correo, teléfono, localidad | Identificativos; algunos alumnos pueden ser menores de edad |
-| Alumnado | Notas y convocatorias | Datos académicos |
-| Alumnado | Faltas de asistencia y si están justificadas | Pueden revelar indirectamente motivos personales o de salud |
-| Profesorado | DNI, nombre, apellidos, correo, fecha de alta, especialidad | Identificativos y laborales |
+- **Alumnado:** NIA, DNI/NIE, nombre, apellidos, fecha de nacimiento, correo, teléfono y localidad. Además, notas y faltas. Algunos alumnos pueden ser menores de edad.
+- **Profesorado:** DNI, nombre, apellidos, correo, fecha de alta y especialidad.
 
-### 5.2 Principios del RGPD aplicables
+Las faltas justificadas hay que tratarlas con cuidado, porque pueden dar pistas sobre la vida de la persona (por ejemplo, si faltó por temas de salud).
 
-- **Licitud, lealtad y transparencia:** el tratamiento se basa en el ejercicio de la función educativa del centro (misión de interés público) y en obligaciones legales. Hay que informar a las personas de qué datos se tratan y para qué.
-- **Limitación de la finalidad:** los datos solo se usan para la gestión académica.
-- **Minimización:** solo se guardan los datos necesarios (por eso el DNI del alumno es opcional).
-- **Exactitud:** los datos deben mantenerse actualizados.
-- **Limitación del plazo de conservación:** no se guardan más tiempo del necesario.
-- **Integridad y confidencialidad:** deben protegerse contra accesos no autorizados, pérdida o alteración.
-- **Responsabilidad proactiva:** el centro debe poder demostrar que cumple.
+### Qué dice el RGPD que hay que cumplir
 
-### 5.3 Derechos de las personas
+- Los datos solo se usan para lo que se recogieron (la gestión académica).
+- Solo se guardan los datos que hacen falta (por eso el DNI del alumno no es obligatorio).
+- Los datos tienen que estar actualizados y bien.
+- No se guardan más tiempo del necesario.
+- Hay que protegerlos para que no los vea quien no debe, ni se pierdan.
+- Las personas tienen derecho a ver sus datos, corregirlos y, si procede, pedir que se borren.
 
-Acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad. La base de datos debe permitir localizar, corregir y, cuando proceda, eliminar los datos de una persona.
+### Medidas que propongo
 
-### 5.4 Medidas técnicas y organizativas propuestas
+1. **Roles y permisos:** jefatura de estudios ve todo, el profesorado solo sus grupos y sus faltas, y administración las matrículas.
+2. **Un usuario para cada persona**, con contraseña segura, sin cuentas compartidas.
+3. **Copias de seguridad** periódicas, y cifradas.
+4. **Registro de quién accede** a los datos personales.
+5. **No guardar de más:** por ejemplo, no apuntar el motivo de las faltas justificadas.
+6. **Cuidado con los menores:** las comunicaciones y permisos serían con sus padres o tutores legales.
+7. **Aviso a la AEPD** si hay una brecha de seguridad, en menos de 72 horas.
 
-1. **Control de acceso por roles:** jefatura de estudios (acceso completo), profesorado (solo sus grupos y faltas), administración (matrículas), alumnado (solo sus propios datos, si hay acceso).
-2. **Usuarios individuales** con contraseñas robustas; sin cuentas compartidas.
-3. **Cifrado** de las conexiones y de las copias de seguridad.
-4. **Copias de seguridad** periódicas y probadas.
-5. **Registro de accesos** (auditoría) a datos personales.
-6. **Minimización en el diseño:** campos opcionales cuando no sean imprescindibles; no guardar el motivo de las faltas justificadas.
-7. **Atención especial a menores:** si hay alumnado menor de edad, las comunicaciones y el consentimiento, cuando sea necesario, corresponden a sus representantes legales.
-8. **Deber de confidencialidad** del personal con acceso.
-9. **Procedimiento ante brechas de seguridad:** notificación a la autoridad de control (AEPD) en el plazo de 72 horas cuando proceda.
+## 6. Conclusión
 
-## 6. Conclusiones
-
-La gestión con hojas de cálculo es insuficiente en integridad, seguridad y capacidad de consulta. Un SGBD relacional cubre estas necesidades y permite aplicar de forma efectiva las medidas del RGPD. El proyecto avanzará con el modelado conceptual (UD02) y lógico (UD03).
+Las hojas de cálculo se quedan cortas para un instituto: hay datos repetidos, errores y poca seguridad. Una base de datos relacional resuelve esos problemas y además ayuda a cumplir el RGPD. El siguiente paso será hacer el diagrama E/R (UD02) y pasarlo a tablas (UD03).
